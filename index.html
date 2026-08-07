@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calling CRM</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#07111f;color:#fff}
+button{border:0;border-radius:7px;padding:10px 14px;font-weight:bold;cursor:pointer}
+input,select,textarea{
+ width:100%;padding:10px;margin:6px 0 12px;background:#0b1728;
+ color:#fff;border:1px solid #34445f;border-radius:7px
+}
+textarea{min-height:110px}
+.login{
+ min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px
+}
+.box,.panel,.card{
+ background:#101d31;border-radius:12px;padding:20px
+}
+.box{width:420px;max-width:100%}
+.logo{
+ font-size:28px;color:#f5c400;font-weight:bold;text-align:center;margin-bottom:20px
+}
+.login button{width:100%;margin-top:8px}
+.yellow{background:#f5c400;color:#111}
+.blue{background:#2563eb;color:#fff}
+.green{background:#16a34a;color:#fff}
+.red{background:#dc3545;color:#fff}
+.gray{background:#34445e;color:#fff}
+.dashboard{display:none}
+.top{
+ height:65px;background:#101d31;border-bottom:1px solid #263650;
+ padding:0 18px;display:flex;align-items:center;justify-content:space-between
+}
+.top h2{color:#f5c400}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+.side{
+ width:220px;background:#0c1728;padding:10px
+}
+.menu{
+ width:100%;text-align:left;background:transparent;color:#ddd;margin-bottom:5px
+}
+.menu.active,.menu:hover{
+ background:#1d3b70;color:#f5c400
+}
+.main{flex:1;padding:18px;overflow:auto}
+.section{display:none}
+.section.active{display:block}
+.cards{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:14px;margin-bottom:18px
+}
+.card small{color:#9aa8bd}
+.card h2{color:#f5c400;margin:8px 0}
+.table{overflow:auto}
+table{width:100%;min-width:900px;border-collapse:collapse}
+th{
+ background:#1a2b47;color:#f5c400;padding:10px;text-align:left
+}
+td{
+ padding:9px;border-bottom:1px solid #27364d
+}
+.small{padding:6px 9px;font-size:12px;margin:2px}
+.row{
+ display:grid;grid-template-columns:1fr 1fr;gap:10px
+}
+.modal{
+ display:none;position:fixed;inset:0;background:#000b;
+ align-items:center;justify-content:center;z-index:20;overflow:auto
+}
+.modalbox{
+ background:#101d31;width:650px;max-width:95%;
+ padding:22px;border-radius:12px;margin:20px
+}
+.history{
+ background:#0b1728;border-left:3px solid #f5c400;
+ padding:10px;margin:8px 0
+}
+.muted{color:#9aa8bd}
+.toolbar{
+ display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0
+}
+.toolbar input{width:140px;margin:0}
+.badge{font-weight:bold}
+@media(max-width:850px){
+ .cards{grid-template-columns:1fr 1fr}
+ .side{width:180px}
+}
+@media(max-width:650px){
+ .layout{flex-direction:column}
+ .side{width:100%;display:flex;overflow:auto}
+ .menu{min-width:145px}
+ .cards{grid-template-columns:1fr}
+ .row{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= LOGIN ================= -->
+
+<div class="login" id="login">
+
+ <div class="box" id="choice">
+  <div class="logo">CALLING CRM</div>
+
+  <button class="yellow" onclick="showLogin('admin')">
+   ADMIN LOGIN
+  </button>
+
+  <button class="blue" onclick="showLogin('agent')">
+   AGENT LOGIN
+  </button>
+ </div>
+
+ <div class="box" id="adminLogin" style="display:none">
+  <div class="logo">ADMIN LOGIN</div>
+
+  <input id="adminUser" placeholder="Username">
+  <input id="adminPass" type="password" placeholder="Password">
+
+  <button class="yellow" onclick="adminLogin()">
+   LOGIN
+  </button>
+
+  <button class="gray" onclick="backLogin()">
+   BACK
+  </button>
+
+  <p id="adminError" style="color:#ff6666;display:none">
+   Wrong username or password
+  </p>
+ </div>
+
+ <div class="box" id="agentLogin" style="display:none">
+  <div class="logo">AGENT LOGIN</div>
+
+  <input id="agentUser" placeholder="Username">
+  <input id="agentPass" type="password" placeholder="Password">
+
+  <button class="yellow" onclick="agentLogin()">
+   LOGIN
+  </button>
+
+  <button class="gray" onclick="backLogin()">
+   BACK
+  </button>
+
+  <p id="agentError" style="color:#ff6666;display:none">
+   Wrong username or password
+  </p>
+ </div>
+
+</div>
+
+
+<!-- ================= ADMIN ================= -->
+
+<div class="dashboard" id="adminDash">
+
+ <div class="top">
+  <h2>CRM ADMIN</h2>
+  <button class="red" onclick="logout()">LOGOUT</button>
+ </div>
+
+ <div class="layout">
+
+  <div class="side">
+
+   <button class="menu active" onclick="adminPage('adminHome',this)">
+    🏠 Dashboard
+   </button>
+
+   <button class="menu" onclick="adminPage('addLeadsPage',this)">
+    ➕ Add Leads
+   </button>
+
+   <button class="menu" onclick="adminPage('allLeadsPage',this)">
+    📋 All Leads
+   </button>
+
+   <button class="menu" onclick="adminPage('agentsPage',this)">
+    👥 Agents
+   </button>
+
+   <button class="menu" onclick="adminPage('callsPage',this)">
+    📞 Calling History
+   </button>
+
+   <button class="menu" onclick="adminPage('followPage',this)">
+    📅 Follow-ups
+   </button>
+
+  </div>
+
+  <div class="main">
+
+   <!-- ADMIN HOME -->
+
+   <div class="section active" id="adminHome">
+
+    <h1>Admin Dashboard</h1>
+
+    <div class="cards">
+
+     <div class="card">
+      <small>Total Leads</small>
+      <h2 id="totalLeads">0</h2>
+     </div>
+
+     <div class="card">
+      <small>Agents</small>
+      <h2 id="totalAgents">0</h2>
+     </div>
+
+     <div class="card">
+      <small>Total Calls</small>
+      <h2 id="totalCalls">0</h2>
+     </div>
+
+     <div class="card">
+      <small>Follow-ups</small>
+      <h2 id="totalFollow">0</h2>
+     </div>
+
+    </div>
+
+    <div class="panel">
+
+     <h3>Download</h3>
+
+     <button class="green" onclick="downloadCSV(false)">
+      DOWNLOAD EXCEL
+     </button>
+
+     <button class="blue" onclick="downloadPDF(false)">
+      DOWNLOAD PDF
+     </button>
+
+    </div>
+
+   </div>
+
+
+   <!-- ADD LEADS -->
+
+   <div class="section" id="addLeadsPage">
+
+    <h1>Add Leads</h1>
+
+    <div class="panel">
+
+     <p class="muted">
+      हर line में User Name और Mobile Number डालें।
+      Example:
+     </p>
+
+     <p class="muted">
+      Rahul Kumar&nbsp;&nbsp;&nbsp;9876543210<br>
+      Amit Kumar&nbsp;&nbsp;&nbsp;9876543211
+     </p>
+
+     <textarea id="leadPaste"
+     placeholder="User Name    Mobile No"></textarea>
+
+     <button class="yellow" onclick="addLeads()">
+      ADD / FILTER LEADS
+     </button>
+
+     <button class="gray"
+     onclick="document.getElementById('leadPaste').value=''">
+      CLEAR
+     </button>
+
+    </div>
+
+   </div>
+
+
+   <!-- ALL LEADS -->
+
+   <div class="section" id="allLeadsPage">
+
+    <h1>All Leads</h1>
+
+    <div class="panel">
+
+     <input id="leadSearch"
+     placeholder="Search User Name / Mobile"
+     oninput="renderAdminLeads()">
+
+     <div class="toolbar">
+
+      <button class="red" onclick="deleteAllLeads()">
+       🗑️ DELETE ALL LEADS
+      </button>
+
+      <input id="deleteFrom"
+      type="number"
+      min="1"
+      placeholder="From S.No">
+
+      <input id="deleteTo"
+      type="number"
+      min="1"
+      placeholder="To S.No">
+
+      <button class="red" onclick="deleteSerialRange()">
+       DELETE SERIAL RANGE
+      </button>
+
+     </div>
+
+     <p class="muted">
+      Serial range example: From <b>101</b> To <b>250</b>
+     </p>
+
+     <div class="table">
+
+      <table>
+
+       <thead>
+        <tr>
+         <th>S.No</th>
+         <th>User Name</th>
+         <th>Mobile</th>
+         <th>Agent</th>
+         <th>Status</th>
+         <th>Calls</th>
+         <th>Action</th>
+        </tr>
+       </thead>
+
+       <tbody id="adminLeadBody"></tbody>
+
+      </table>
+
+     </div>
+
+    </div>
+
+   </div>
+
+
+   <!-- AGENTS -->
+
+   <div class="section" id="agentsPage">
+
+    <h1>Agents</h1>
+
+    <div class="panel">
+
+     <button class="yellow" onclick="openAgentModal(-1)">
+      + ADD AGENT
+     </button>
+
+     <div class="table">
+
+      <table>
+
+       <thead>
+        <tr>
+         <th>#</th>
+         <th>Name</th>
+         <th>Username</th>
+         <th>Mobile</th>
+         <th>Status</th>
+         <th>Leads</th>
+         <th>Action</th>
+        </tr>
+       </thead>
+
+       <tbody id="agentBody"></tbody>
+
+      </table>
+
+     </div>
+
+    </div>
+
+   </div>
+
+
+   <!-- CALL HISTORY -->
+
+   <div class="section" id="callsPage">
+
+    <h1>Calling History</h1>
+
+    <div class="panel">
+
+     <button class="green" onclick="downloadCSV(false)">
+      DOWNLOAD EXCEL
+     </button>
+
+     <button class="blue" onclick="downloadPDF(false)">
+      DOWNLOAD PDF
+     </button>
+
+     <div class="table">
+
+      <table>
+
+       <thead>
+        <tr>
+         <th>User</th>
+         <th>Mobile</th>
+         <th>Agent</th>
+         <th>Date</th>
+         <th>Time</th>
+         <th>Status</th>
+         <th>Follow-up</th>
+         <th>Remarks</th>
+        </tr>
+       </thead>
+
+       <tbody id="callBody"></tbody>
+
+      </table>
+
+     </div>
+
+    </div>
+
+   </div>
+
+
+   <!-- FOLLOW -->
+
+   <div class="section" id="followPage">
+
+    <h1>Follow-ups</h1>
+
+    <div class="panel">
+
+     <div class="table">
+
+      <table>
+
+       <thead>
+        <tr>
+         <th>User</th>
+         <th>Mobile</th>
+         <th>Agent</th>
+         <th>Date</th>
+         <th>Time</th>
+         <th>Status</th>
+         <th>Remarks</th>
+        </tr>
+       </thead>
+
+       <tbody id="followBody"></tbody>
+
+      </table>
+
+     </div>
+
+    </div>
+
+   </div>
+
+  </div>
+
+ </div>
+
+</div>
+
+
+<!-- ================= AGENT ================= -->
+
+<div class="dashboard" id="agentDash">
+
+ <div class="top">
+
+  <h2>AGENT PANEL</h2>
+
+  <div>
+   <span id="agentNameTop"></span>
+   <button class="red" onclick="logout()">LOGOUT</button>
+  </div>
+
+ </div>
+
+ <div class="layout">
+
+  <div class="side">
+
+   <button class="menu active"
+   onclick="agentPage('agentHome',this)">
+    🏠 Dashboard
+   </button>
+
+   <button class="menu"
+   onclick="agentPage('myLeadsPage',this)">
+    📋 My Leads
+   </button>
+
+   <button class="menu"
+   onclick="agentPage('myFollowPage',this)">
+    📅 Follow-ups
+   </button>
+
+  </div>
+
+  <div class="main">
+
+   <div class="section active" id="agentHome">
+
+    <h1>Agent Dashboard</h1>
+
+    <div class="cards">
+
+     <div class="card">
+      <small>My Leads</small>
+      <h2 id="myLeadCount">0</h2>
+     </div>
+
+     <div class="card">
+      <small>My Calls</small>
+      <h2 id="myCallCount">0</h2>
+     </div>
+
+     <div class="card">
+      <small>Follow-ups</small>
+      <h2 id="myFollowCount">0</h2>
+     </div>
+
+     <div class="card">
+      <small>Interested</small>
+      <h2 id="myInterested">0</h2>
+     </div>
+
+    </div>
+
+    <div class="panel">
+
+     <button class="green" onclick="downloadCSV(true)">
+      DOWNLOAD MY EXCEL
+     </button>
+
+     <button class="blue" onclick="downloadPDF(true)">
+      DOWNLOAD MY PDF
+     </button>
+
+    </div>
+
+   </div>
+
+
+   <div class="section" id="myLeadsPage">
+
+    <h1>My Leads</h1>
+
+    <div class="panel">
+
+     <input id="agentSearch"
+     placeholder="Search User Name / Mobile"
+     oninput="renderAgentLeads()">
+
+     <div class="table">
+
+      <table>
+
+       <thead>
+        <tr>
+         <th>S.No</th>
+         <th>User Name</th>
+         <th>Mobile</th>
+         <th>Status</th>
+         <th>Last Call</th>
+         <th>Follow-up</th>
+         <th>Action</th>
+        </tr>
+       </thead>
+
+       <tbody id="agentLeadBody"></tbody>
+
+      </table>
+
+     </div>
+
+    </div>
+
+   </div>
+
+
+   <div class="section" id="myFollowPage">
+
+    <h1>My Follow-ups</h1>
+
+    <div class="panel">
+
+     <div class="table">
+
+      <table>
+
+       <thead>
+        <tr>
+         <th>User</th>
+         <th>Mobile</th>
+         <th>Date</th>
+         <th>Time</th>
+         <th>Status</th>
+         <th>Remarks</th>
+         <th>Action</th>
+        </tr>
+       </thead>
+
+       <tbody id="agentFollowBody"></tbody>
+
+      </table>
+
+     </div>
+
+    </div>
+
+   </div>
+
+  </div>
+
+ </div>
+
+</div>
+
+
+<!-- ================= AGENT MODAL ================= -->
+
+<div class="modal" id="agentModal">
+
+ <div class="modalbox">
+
+  <h2>Agent</h2>
+
+  <input id="newAgentName" placeholder="Agent Name">
+
+  <input id="newAgentUsername" placeholder="Username">
+
+  <input id="newAgentPassword"
+  type="password"
+  placeholder="Password">
+
+  <input id="newAgentMobile" placeholder="Mobile">
+
+  <select id="newAgentStatus">
+   <option>Active</option>
+   <option>Inactive</option>
+  </select>
+
+  <button class="yellow" onclick="saveAgent()">
+   SAVE
+  </button>
+
+  <button class="gray"
+  onclick="closeModal('agentModal')">
+   CANCEL
+  </button>
+
+ </div>
+
+</div>
+
+
+<!-- ================= ASSIGN MODAL ================= -->
+
+<div class="modal" id="assignModal">
+
+ <div class="modalbox">
+
+  <h2>Assign Lead</h2>
+
+  <div id="assignInfo"></div>
+
+  <select id="assignAgentSelect"></select>
+
+  <p class="muted">
+   Maximum 5,000 leads per Agent.
+  </p>
+
+  <button class="yellow" onclick="saveAssignment()">
+   ASSIGN
+  </button>
+
+  <button class="gray"
+  onclick="closeModal('assignModal')">
+   CANCEL
+  </button>
+
+ </div>
+
+</div>
+
+
+<!-- ================= CALL MODAL ================= -->
+
+<div class="modal" id="callModal">
+
+ <div class="modalbox">
+
+  <h2>Calling Details</h2>
+
+  <div id="callInfo"></div>
+
+  <div class="row">
+
+   <div>
+    <label>Calling Date</label>
+    <input id="callDate" type="date">
+   </div>
+
+   <div>
+    <label>Calling Time</label>
+    <input id="callTime" type="time">
+   </div>
+
+  </div>
+
+  <select id="callStatus">
+
+   <option>Connected</option>
+   <option>Not Connected</option>
+   <option>Interested</option>
+   <option>Not Interested</option>
+   <option>Follow-up</option>
+   <option>Converted</option>
+
+  </select>
+
+  <div class="row">
+
+   <div>
+    <label>Follow-up Date</label>
+    <input id="followDate" type="date">
+   </div>
+
+   <div>
+    <label>Follow-up Time</label>
+    <input id="followTime" type="time">
+   </div>
+
+  </div>
+
+  <textarea id="callRemarks"
+  placeholder="User se kya baat hui..."></textarea>
+
+  <button class="green" onclick="saveCall()">
+   SAVE CALL
+  </button>
+
+  <button class="gray"
+  onclick="closeModal('callModal')">
+   CANCEL
+  </button>
+
+ </div>
+
+</div>
+
+
+<!-- ================= HISTORY MODAL ================= -->
+
+<div class="modal" id="historyModal">
+
+ <div class="modalbox">
+
+  <h2>Calling History</h2>
+
+  <div id="historyContent"></div>
+
+  <button class="gray"
+  onclick="closeModal('historyModal')">
+   CLOSE
+  </button>
+
+ </div>
+
+</div>
+
+
+<script>
+
+/* ================= DATA ================= */
+
+let leads =
+ JSON.parse(localStorage.getItem("CRM_LEADS") || "[]");
+
+let agents =
+ JSON.parse(localStorage.getItem("CRM_AGENTS") || "[]");
+
+let currentAgent = null;
+let currentLeadIndex = -1;
+let editingAgent = -1;
+
+
+/* ================= SAVE ================= */
+
+function saveData(){
+
+ localStorage.setItem(
+  "CRM_LEADS",
+  JSON.stringify(leads)
+ );
+
+ localStorage.setItem(
+  "CRM_AGENTS",
+  JSON.stringify(agents)
+);
+
+}
+
+
+/* ================= LOGIN ================= */
+
+function showLogin(type){
+
+ document.getElementById("choice").style.display="none";
+
+ document.getElementById("adminLogin").style.display=
+ type==="admin"?"block":"none";
+
+ document.getElementById("agentLogin").style.display=
+ type==="agent"?"block":"none";
+
+}
+
+
+function backLogin(){
+
+ document.getElementById("choice").style.display="block";
+ document.getElementById("adminLogin").style.display="none";
+ document.getElementById("agentLogin").style.display="none";
+
+}
+
+
+function adminLogin(){
+
+ let u=document.getElementById("adminUser").value.trim();
+ let p=document.getElementById("adminPass").value;
+
+ if(u==="admin" && p==="12344321"){
+
+  document.getElementById("login").style.display="none";
+  document.getElementById("adminDash").style.display="block";
+
+  refreshAdmin();
+
+ }else{
+
+  document.getElementById("adminError").style.display="block";
+
+ }
+
+}
+
+
+function agentLogin(){
+
+ let u=document.getElementById("agentUser").value.trim();
+ let p=document.getElementById("agentPass").value;
+
+ let a=agents.find(x=>
+  x.username===u &&
+  x.password===p &&
+  x.status==="Active"
+ );
+
+ if(!a){
+
+  document.getElementById("agentError").style.display="block";
+  return;
+
+ }
+
+ currentAgent=a;
+
+ document.getElementById("login").style.display="none";
+ document.getElementById("agentDash").style.display="block";
+
+ document.getElementById("agentNameTop").textContent=a.name;
+
+ refreshAgent();
+
+}
+
+
+function logout(){
+
+ currentAgent=null;
+
+ document.getElementById("adminDash").style.display="none";
+ document.getElementById("agentDash").style.display="none";
+
+ document.getElementById("login").style.display="flex";
+
+ backLogin();
+
+}
+
+
+/* ================= PAGE ================= */
+
+function adminPage(id,btn){
+
+ document.querySelectorAll("#adminDash .section")
+ .forEach(x=>x.classList.remove("active"));
+
+ document.getElementById(id).classList.add("active");
+
+ document.querySelectorAll("#adminDash .menu")
+ .forEach(x=>x.classList.remove("active"));
+
+ btn.classList.add("active");
+
+ refreshAdmin();
+
+}
+
+
+function agentPage(id,btn){
+
+ document.querySelectorAll("#agentDash .section")
+ .forEach(x=>x.classList.remove("active"));
+
+ document.getElementById(id).classList.add("active");
+
+ document.querySelectorAll("#agentDash .menu")
+ .forEach(x=>x.classList.remove("active"));
+
+ btn.classList.add("active");
+
+ refreshAgent();
+
+}
+
+
+/* ================= ADD LEADS + DUPLICATE FILTER ================= */
+
+function addLeads(){
+
+ let text=document.getElementById("leadPaste").value;
+
+ let lines=text
+ .split(/\r?\n/)
+ .map(x=>x.trim())
+ .filter(Boolean);
+
+ let added=0;
+ let duplicate=0;
+ let invalid=0;
+
+ let seen=new Set();
+
+ lines.forEach(line=>{
+
+  let match=line.match(/(\d{10,})\s*$/);
+
+  if(!match){
+
+   invalid++;
+   return;
+
+  }
+
+  let mobile=match[1].replace(/\D/g,"");
+
+  let name=
+   line
+   .slice(0,line.lastIndexOf(match[1]))
+   .trim()
+   .replace(/[,\t]+$/,"")
+   .trim();
+
+  if(!name){
+
+   invalid++;
+   return;
+
+  }
+
+  /*
+   Duplicate check:
+   1. Existing CRM
+   2. Same paste batch
+  */
+
+  let exists=
+   seen.has(mobile) ||
+   leads.some(l=>
+    String(l.mobile).replace(/\D/g,"")===mobile
+   );
+
+  if(exists){
+
+   duplicate++;
+   return;
+
+  }
+
+  seen.add(mobile);
+
+  leads.push({
+
+   id:Date.now()+Math.random(),
+
+   name:name,
+
+   mobile:mobile,
+
+   agent:"",
+
+   status:"New",
+
+   followupDate:"",
+
+   followupTime:"",
+
+   remarks:"",
+
+   history:[]
+
+  });
+
+  added++;
+
+ });
+
+ saveData();
+
+ document.getElementById("leadPaste").value="";
+
+ refreshAdmin();
+
+ alert(
+  "LEAD FILTER COMPLETE\n\n"+
+  "New Leads Saved: "+added+"\n"+
+  "Duplicate Removed: "+duplicate+"\n"+
+  "Invalid Lines: "+invalid
+ );
+
+}
+
+
+/* ================= ADMIN LEADS ================= */
+
+function renderAdminLeads(){
+
+ let q=
+ document.getElementById("leadSearch")
+ .value
+ .toLowerCase();
+
+ let body=document.getElementById("adminLeadBody");
+
+ body.innerHTML="";
+
+ leads.forEach((l,i)=>{
+
+  if(
+   q &&
+   !(l.name+" "+l.mobile)
+   .toLowerCase()
+   .includes(q)
+  )return;
+
+  let tr=document.createElement("tr");
+
+  tr.innerHTML=`
+
+   <td>${i+1}</td>
+
+   <td>${esc(l.name)}</td>
+
+   <td>${esc(l.mobile)}</td>
+
+   <td>${esc(getAgentName(l.agent))}</td>
+
+   <td>${esc(l.status)}</td>
+
+   <td>${l.history.length}</td>
+
+   <td>
+
+    <button class="blue small"
+    onclick="openAssign(${i})">
+    ${l.agent?"REASSIGN":"ASSIGN"}
+    </button>
+
+    <button class="gray small"
+    onclick="showHistory(${i})">
+    HISTORY
+    </button>
+
+    <button class="red small"
+    onclick="deleteSingle(${i})">
+    DELETE
+    </button>
+
+   </td>
+
+  `;
+
+  body.appendChild(tr);
+
+ });
+
+}
+
+
+/* ================= SINGLE DELETE ================= */
+
+function deleteSingle(i){
+
+ let l=leads[i];
+
+ if(!l)return;
+
+ let ok=confirm(
+  "⚠️ WARNING\n\n"+
+  "Delete this lead?\n\n"+
+  "S.No: "+(i+1)+"\n"+
+  "User: "+l.name+"\n"+
+  "Mobile: "+l.mobile+"\n\n"+
+  "Calling history will also be deleted."
+ );
+
+ if(!ok)return;
+
+ leads.splice(i,1);
+
+ saveData();
+
+ refreshAdmin();
+
+ alert("Lead deleted successfully.");
+
+}
+
+
+/* ================= DELETE ALL ================= */
+
+function deleteAllLeads(){
+
+ if(leads.length===0){
+
+  alert("No leads available.");
+
+  return;
+
+ }
+
+ let first=confirm(
+
+  "⚠️ WARNING\n\n"+
+
+  "ALL LEADS WILL BE DELETED.\n\n"+
+
+  "Total Leads: "+leads.length+"\n\n"+
+
+  "Calling history and follow-up data will also be deleted.\n\n"+
+
+  "This action cannot be undone.\n\n"+
+
+  "Continue?"
+
+ );
+
+ if(!first)return;
+
+
+ let second=confirm(
+
+  "🚨 FINAL WARNING\n\n"+
+
+  "You are about to permanently DELETE ALL "+
+
+  leads.length+
+
+  " LEADS.\n\n"+
+
+  "Are you absolutely sure?"
+
+ );
+
+ if(!second)return;
+
+ leads=[];
+
+ saveData();
+
+ refreshAdmin();
+
+ alert("ALL LEADS DELETED SUCCESSFULLY.");
+
+}
+
+
+/* ================= SERIAL RANGE DELETE ================= */
+
+function deleteSerialRange(){
+
+ let from=parseInt(
+  document.getElementById("deleteFrom").value
+ );
+
+ let to=parseInt(
+  document.getElementById("deleteTo").value
+ );
+
+ if(
+  !Number.isInteger(from) ||
+  !Number.isInteger(to) ||
+  from<1 ||
+  to<from ||
+  from>leads.length
+ ){
+
+  alert("Please enter a valid Serial Number range.");
+
+  return;
+
+ }
+
+ to=Math.min(to,leads.length);
+
+ let count=to-from+1;
+
+ let ok=confirm(
+
+  "⚠️ WARNING\n\n"+
+
+  "Delete "+count+" Leads?\n\n"+
+
+  "Serial No: "+from+" to "+to+"\n\n"+
+
+  "Calling history and follow-up data will also be deleted.\n\n"+
+
+  "Continue?"
+
+ );
+
+ if(!ok)return;
+
+ leads.splice(from-1,count);
+
+ saveData();
+
+ document.getElementById("deleteFrom").value="";
+ document.getElementById("deleteTo").value="";
+
+ refreshAdmin();
+
+ alert(
+  count+
+  " leads deleted successfully."
+ );
+
+}
+
+
+/* ================= AGENT ================= */
+
+function getAgentName(username){
+
+ let a=agents.find(x=>x.username===username);
+
+ return a ? a.name : "-";
+
+}
+
+
+function openAssign(i){
+
+ currentLeadIndex=i;
+
+ let l=leads[i];
+
+ document.getElementById("assignInfo").innerHTML=
+ `
+ <p><b>User:</b> ${esc(l.name)}</p>
+ <p><b>Mobile:</b> ${esc(l.mobile)}</p>
+ `;
+
+ let select=
+ document.getElementById("assignAgentSelect");
+
+ select.innerHTML=
+ '<option value="">Select Agent</option>';
+
+ agents
+ .filter(a=>a.status==="Active")
+ .forEach(a=>{
+
+  let count=
+   leads.filter(l=>l.agent===a.username).length;
+
+  let option=document.createElement("option");
+
+  option.value=a.username;
+
+  option.textContent=
+   a.name+" — "+count+"/5000";
+
+  if(
+   count>=5000 &&
+   l.agent!==a.username
+  ){
+
+   option.disabled=true;
+
+  }
+
+  select.appendChild(option);
+
+ });
+
+ select.value=l.agent||"";
+
+ document.getElementById("assignModal")
+ .style.display="flex";
+
+}
+
+
+function saveAssignment(){
+
+ let username=
+ document.getElementById("assignAgentSelect").value;
+
+ if(!username){
+
+  alert("Agent select kijiye.");
+
+  return;
+
+ }
+
+ let count=
+ leads.filter(l=>l.agent===username).length;
+
+ if(
+  leads[currentLeadIndex].agent!==username &&
+  count>=5000
+ ){
+
+  alert(
+   "This Agent already has maximum 5,000 leads."
+  );
+
+  return;
+
+ }
+
+ leads[currentLeadIndex].agent=username;
+
+ saveData();
+
+ closeModal("assignModal");
+
+ refreshAdmin();
+
+ alert("Lead assigned successfully.");
+
+}
+
+
+/* ================= AGENTS ================= */
+
+function openAgentModal(i){
+
+ editingAgent=i;
+
+ let a=i>=0 ? agents[i] : {};
+
+ document.getElementById("newAgentName").value=a.name||"";
+ document.getElementById("newAgentUsername").value=a.username||"";
+ document.getElementById("newAgentPassword").value=a.password||"";
+ document.getElementById("newAgentMobile").value=a.mobile||"";
+ document.getElementById("newAgentStatus").value=a.status||"Active";
+
+ document.getElementById("agentModal")
+ .style.display="flex";
+
+}
+
+
+function saveAgent(){
+
+ let obj={
+
+  name:
+   document.getElementById("newAgentName").value.trim(),
+
+  username:
+   document.getElementById("newAgentUsername").value.trim(),
+
+  password:
+   document.getElementById("newAgentPassword").value,
+
+  mobile:
+   document.getElementById("newAgentMobile").value.trim(),
+
+  status:
+   document.getElementById("newAgentStatus").value
+
+ };
+
+ if(
+  !obj.name ||
+  !obj.username ||
+  !obj.password
+ ){
+
+  alert("Name, Username and Password required.");
+
+  return;
+
+ }
+
+ let duplicate=
+ agents.some((a,i)=>
+  a.username===obj.username &&
+  i!==editingAgent
+ );
+
+ if(duplicate){
+
+  alert("Username already exists.");
+
+  return;
+
+ }
+
+ if(editingAgent<0){
+
+  agents.push(obj);
+
+ }else{
+
+  let old=agents[editingAgent].username;
+
+  agents[editingAgent]=obj;
+
+  leads.forEach(l=>{
+
+   if(l.agent===old){
+
+    l.agent=obj.username;
+
+   }
+
+  });
+
+ }
+
+ saveData();
+
+ closeModal("agentModal");
+
+ refreshAdmin();
+
+}
+
+
+function renderAgents(){
+
+ let body=
+ document.getElementById("agentBody");
+
+ body.innerHTML="";
+
+ agents.forEach((a,i)=>{
+
+  let count=
+   leads.filter(l=>l.agent===a.username).length;
+
+  let tr=document.createElement("tr");
+
+  tr.innerHTML=`
+
+   <td>${i+1}</td>
+
+   <td>${esc(a.name)}</td>
+
+   <td>${esc(a.username)}</td>
+
+   <td>${esc(a.mobile)}</td>
+
+   <td>${esc(a.status)}</td>
+
+   <td>${count}/5000</td>
+
+   <td>
+
+    <button class="blue small"
+    onclick="openAgentModal(${i})">
+    EDIT
+    </button>
+
+    <button class="red small"
+    onclick="deleteAgent(${i})">
+    DELETE
+    </button>
+
+   </td>
+
+  `;
+
+  body.appendChild(tr);
+
+ });
+
+}
+
+
+function deleteAgent(i){
+
+ let a=agents[i];
+
+ let ok=confirm(
+  "Delete Agent "+a.name+"?\n\n"+
+  "Assigned leads will become unassigned."
+ );
+
+ if(!ok)return;
+
+ leads.forEach(l=>{
+
+  if(l.agent===a.username){
+
+   l.agent="";
+
+  }
+
+ });
+
+ agents.splice(i,1);
+
+ saveData();
+
+ refreshAdmin();
+
+}
+
+
+/* ================= CALL ================= */
+
+function openCall(i){
+
+ if(leads[i].agent!==currentAgent.username){
+
+  alert("This lead is not assigned to you.");
+
+  return;
+
+ }
+
+ currentLeadIndex=i;
+
+ let now=new Date();
+
+ document.getElementById("callDate").value=
+  now.toISOString().slice(0,10);
+
+ document.getElementById("callTime").value=
+  now.toTimeString().slice(0,5);
+
+ document.getElementById("callStatus").value="Connected";
+
+ document.getElementById("followDate").value=
+  leads[i].followupDate||"";
+
+ document.getElementById("followTime").value=
+  leads[i].followupTime||"";
+
+ document.getElementById("callRemarks").value="";
+
+ document.getElementById("callInfo").innerHTML=
+ `
+ <p><b>User:</b> ${esc(leads[i].name)}</p>
+ <p><b>Mobile:</b> ${esc(leads[i].mobile)}</p>
+ `;
+
+ document.getElementById("callModal")
+ .style.display="flex";
+
+}
+
+
+function saveCall(){
+
+ let l=leads[currentLeadIndex];
+
+ let date=
+ document.getElementById("callDate").value;
+
+ let time=
+ document.getElementById("callTime").value;
+
+ let status=
+ document.getElementById("callStatus").value;
+
+ let fd=
+ document.getElementById("followDate").value;
+
+ let ft=
+ document.getElementById("followTime").value;
+
+ let remarks=
+ document.getElementById("callRemarks").value.trim();
+
+ if(!date||!time){
+
+  alert("Calling Date and Time required.");
+
+  return;
+
+ }
+
+ if(
+  (fd&&!ft) ||
+  (!fd&&ft)
+ ){
+
+  alert(
+   "Follow-up Date aur Time dono select kijiye."
+  );
+
+  return;
+
+ }
+
+ let history={
+
+  date:date,
+  time:time,
+  status:status,
+  followupDate:fd,
+  followupTime:ft,
+  remarks:remarks,
+  agent:currentAgent.username,
+  agentName:currentAgent.name
+
+ };
+
+ l.history.push(history);
+
+ l.status=status;
+ l.followupDate=fd;
+ l.followupTime=ft;
+ l.remarks=remarks;
+
+ saveData();
+
+ closeModal("callModal");
+
+ refreshAgent();
+
+}
+
+
+/* ================= AGENT LEADS ================= */
+
+function renderAgentLeads(){
+
+ let q=
+ document.getElementById("agentSearch")
+ .value
+ .toLowerCase();
+
+ let body=
+ document.getElementById("agentLeadBody");
+
+ body.innerHTML="";
+
+ leads.forEach((l,i)=>{
+
+  if(l.agent!==currentAgent.username)return;
+
+  if(
+   q &&
+   !(l.name+" "+l.mobile)
+   .toLowerCase()
+   .includes(q)
+  )return;
+
+  let last=
+   l.history[l.history.length-1];
+
+  let tr=document.createElement("tr");
+
+  tr.innerHTML=`
+
+   <td>${i+1}</td>
+
+   <td>${esc(l.name)}</td>
+
+   <td>
+    <a href="tel:${esc(l.mobile)}"
+    style="color:#42e889">
+    ${esc(l.mobile)}
+    </a>
+   </td>
+
+   <td>${esc(l.status)}</td>
+
+   <td>
+    ${last?
+     esc(last.date+" "+last.time):
+     "-"
+    }
+   </td>
+
+   <td>
+    ${l.followupDate?
+     esc(l.followupDate+" "+l.followupTime):
+     "-"
+    }
+   </td>
+
+   <td>
+
+    <button class="green small"
+    onclick="openCall(${i})">
+    CALL / UPDATE
+    </button>
+
+    <button class="gray small"
+    onclick="showHistory(${i})">
+    HISTORY
+    </button>
+
+   </td>
+
+  `;
+
+  body.appendChild(tr);
+
+ });
+
+}
+
+
+/* ================= FOLLOW UPS ================= */
+
+function renderFollowUps(){
+
+ let adminBody=
+ document.getElementById("followBody");
+
+ adminBody.innerHTML="";
+
+ leads
+ .filter(l=>l.followupDate)
+ .forEach(l=>{
+
+  let tr=document.createElement("tr");
+
+  tr.innerHTML=`
+
+   <td>${esc(l.name)}</td>
+   <td>${esc(l.mobile)}</td>
+   <td>${esc(getAgentName(l.agent))}</td>
+   <td>${esc(l.followupDate)}</td>
+   <td>${esc(l.followupTime)}</td>
+   <td>${esc(l.status)}</td>
+   <td>${esc(l.remarks)}</td>
+
+  `;
+
+  adminBody.appendChild(tr);
+
+ });
+
+
+ let agentBody=
+ document.getElementById("agentFollowBody");
+
+ agentBody.innerHTML="";
+
+ leads
+ .filter(l=>
+  l.agent===currentAgent?.username &&
+  l.followupDate
+ )
+ .forEach(l=>{
+
+  let i=leads.indexOf(l);
+
+  let tr=document.createElement("tr");
+
+  tr.innerHTML=`
+
+   <td>${esc(l.name)}</td>
+   <td>${esc(l.mobile)}</td>
+   <td>${esc(l.followupDate)}</td>
+   <td>${esc(l.followupTime)}</td>
+   <td>${esc(l.status)}</td>
+   <td>${esc(l.remarks)}</td>
+
+   <td>
+    <button class="green small"
+    onclick="openCall(${i})">
+    CALL
+    </button>
+   </td>
+
+  `;
+
+  agentBody.appendChild(tr);
+
+ });
+
+}
+
+
+/* ================= HISTORY ================= */
+
+function showHistory(i){
+
+ let l=leads[i];
+
+ let content=
+ document.getElementById("historyContent");
+
+ content.innerHTML=
+ `
+ <p>
+  <b>${esc(l.name)}</b>
+  — ${esc(l.mobile)}
+ </p>
+ `;
+
+ if(!l.history.length){
+
+  content.innerHTML+=
+  "<p class='muted'>No calling history.</p>";
+
+ }else{
+
+  l.history
+  .slice()
+  .reverse()
+  .forEach((h,n)=>{
+
+   content.innerHTML+=`
+
+    <div class="history">
+
+     <b>Call #${l.history.length-n}</b><br>
+
+     Date: ${esc(h.date)}<br>
+
+     Time: ${esc(h.time)}<br>
+
+     Agent: ${esc(h.agentName)}<br>
+
+     Status: ${esc(h.status)}<br>
+
+     Follow-up:
+     ${esc(h.followupDate||"-")}
+     ${esc(h.followupTime||"")}<br>
+
+     Remarks:
+     ${esc(h.remarks||"-")}
+
+    </div>
+
+   `;
+
+  });
+
+ }
+
+ document.getElementById("historyModal")
+ .style.display="flex";
+
+}
+
+
+/* ================= CALL TABLE ================= */
+
+function renderCalls(){
+
+ let body=
+ document.getElementById("callBody");
+
+ body.innerHTML="";
+
+ leads.forEach(l=>{
+
+  l.history.forEach(h=>{
+
+   let tr=document.createElement("tr");
+
+   tr.innerHTML=`
+
+    <td>${esc(l.name)}</td>
+    <td>${esc(l.mobile)}</td>
+    <td>${esc(h.agentName)}</td>
+    <td>${esc(h.date)}</td>
+    <td>${esc(h.time)}</td>
+    <td>${esc(h.status)}</td>
+    <td>
+     ${esc(h.followupDate||"")}
+     ${esc(h.followupTime||"")}
+    </td>
+    <td>${esc(h.remarks)}</td>
+
+   `;
+
+   body.appendChild(tr);
+
+  });
+
+ });
+
+}
+
+
+/* ================= REFRESH ADMIN ================= */
+
+function refreshAdmin(){
+
+ document.getElementById("totalLeads").textContent=
+  leads.length;
+
+ document.getElementById("totalAgents").textContent=
+  agents.length;
+
+ document.getElementById("totalCalls").textContent=
+  leads.reduce((n,l)=>n+l.history.length,0);
+
+ document.getElementById("totalFollow").textContent=
+  leads.filter(l=>l.followupDate).length;
+
+ renderAdminLeads();
+ renderAgents();
+ renderCalls();
+ renderFollowUps();
+
+}
+
+
+/* ================= REFRESH AGENT ================= */
+
+function refreshAgent(){
+
+ if(!currentAgent)return;
+
+ let mine=
+  leads.filter(l=>l.agent===currentAgent.username);
+
+ document.getElementById("myLeadCount").textContent=
+  mine.length;
+
+ document.getElementById("myCallCount").textContent=
+  mine.reduce((n,l)=>n+l.history.length,0);
+
+ document.getElementById("myFollowCount").textContent=
+  mine.filter(l=>l.followupDate).length;
+
+ document.getElementById("myInterested").textContent=
+  mine.filter(l=>l.status==="Interested").length;
+
+ renderAgentLeads();
+ renderFollowUps();
+
+}
+
+
+/* ================= DOWNLOAD DATA ================= */
+
+function getDownloadRows(onlyMine){
+
+ let data=[];
+
+ let list=onlyMine
+  ? leads.filter(l=>l.agent===currentAgent.username)
+  : leads;
+
+ data.push([
+  "S.No",
+  "User Name",
+  "Mobile No",
+  "Agent",
+  "Status",
+  "Last Calling Date",
+  "Last Calling Time",
+  "Follow-up Date",
+  "Follow-up Time",
+  "Remarks",
+  "Total Calls"
+ ]);
+
+ list.forEach((l,i)=>{
+
+  let h=
+   l.history[l.history.length-1];
+
+  data.push([
+
+   i+1,
+
+   l.name,
+
+   l.mobile,
+
+   getAgentName(l.agent),
+
+   l.status,
+
+   h?h.date:"",
+
+   h?h.time:"",
+
+   l.followupDate,
+
+   l.followupTime,
+
+   l.remarks,
+
+   l.history.length
+
+  ]);
+
+ });
+
+ return data;
+
+}
+
+
+function downloadCSV(onlyMine){
+
+ let data=
+  getDownloadRows(onlyMine);
+
+ let csv=
+ data.map(row=>
+  row.map(v=>
+   '"'+String(v??"").replace(/"/g,'""')+'"'
+  ).join(",")
+ ).join("\r\n");
+
+ let blob=
+ new Blob(
+  ["\ufeff"+csv],
+  {type:"text/csv;charset=utf-8"}
+ );
+
+ let a=document.createElement("a");
+
+ a.href=URL.createObjectURL(blob);
+
+ a.download=
+  onlyMine
+  ? "My_Leads.csv"
+  : "All_Leads.csv";
+
+ a.click();
+
+ URL.revokeObjectURL(a.href);
+
+}
+
+
+function downloadPDF(onlyMine){
+
+ let data=
+  getDownloadRows(onlyMine);
+
+ let win=
+  window.open("","_blank");
+
+ if(!win){
+
+  alert("Browser popup allow kijiye.");
+
+  return;
+
+ }
+
+ let html=`
+
+ <html>
+
+ <head>
+
+ <title>CRM Report</title>
+
+ <style>
+
+ body{
+  font-family:Arial;
+  font-size:10px
+ }
+
+ h2{text-align:center}
+
+ table{
+  border-collapse:collapse;
+  width:100%
+ }
+
+ th,td{
+  border:1px solid #555;
+  padding:4px;
+  text-align:left
+ }
+
+ th{
+  background:#ddd
+ }
+
+ </style>
+
+ </head>
+
+ <body>
+
+ <h2>CALLING CRM REPORT</h2>
+
+ <table>
+
+ <thead>
+
+ <tr>
+
+ ${data[0]
+ .map(x=>"<th>"+esc(x)+"</th>")
+ .join("")}
+
+ </tr>
+
+ </thead>
+
+ <tbody>
+
+ ${data.slice(1)
+ .map(row=>
+  "<tr>"+
+  row.map(x=>
+   "<td>"+esc(x)+"</td>"
+  ).join("")+
+  "</tr>"
+ ).join("")}
+
+ </tbody>
+
+ </table>
+
+ <script>
+
+ window.onload=function(){
+  window.print();
+ }
+
+ <\/script>
+
+ </body>
+
+ </html>
+
+ `;
+
+ win.document.write(html);
+
+ win.document.close();
+
+}
+
+
+/* ================= UTILITY ================= */
+
+function closeModal(id){
+
+ document.getElementById(id)
+ .style.display="none";
+
+}
+
+
+function esc(value){
+
+ let div=document.createElement("div");
+
+ div.textContent=
+  String(value??"");
+
+ return div.innerHTML;
+
+}
+
+
+/* ================= START ================= */
+
+refreshAdmin();
+
+</script>
+
+</body>
+</html>
